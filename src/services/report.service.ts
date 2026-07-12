@@ -93,7 +93,7 @@ export class ReportService {
     const where: Record<string, unknown> = {};
 
     if (status) {
-      where.status = status as "PENDING" | "IN_PROGRESS" | "COMPLETED";
+      where.status = status;
     }
 
     if (filters?.assetId) {

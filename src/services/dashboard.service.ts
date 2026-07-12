@@ -26,7 +26,7 @@ export class DashboardService {
       prisma.user.count(),
       prisma.assetAllocation.count({ where: { returnedDate: null } }),
       prisma.maintenanceRecord.count({
-        where: { status: { in: ["PENDING", "IN_PROGRESS"] } },
+        where: { status: { in: ["REPORTED", "ASSIGNED", "IN_REPAIR", "RESOLVED", "PENDING_OWNER_CONFIRMATION"] } },
       }),
       prisma.assetCategory.findMany({
         include: { _count: { select: { assets: true } } },
@@ -101,7 +101,7 @@ export class DashboardService {
         prisma.maintenanceRecord.count({
           where: {
             reportedById: userId,
-            status: { in: ["PENDING", "IN_PROGRESS"] },
+            status: { in: ["REPORTED", "ASSIGNED", "IN_REPAIR", "RESOLVED", "PENDING_OWNER_CONFIRMATION"] },
           },
         }),
         prisma.maintenanceRecord.count({ where: { reportedById: userId } }),

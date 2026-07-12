@@ -54,4 +54,25 @@ export class LookupService {
     await prisma.assetCategory.delete({ where: { id } });
     return { message: "Category deleted" };
   }
+
+  static async getLocations() {
+    return prisma.location.findMany({ orderBy: { name: "asc" } });
+  }
+
+  static async createLocation(data: { name: string; description?: string }) {
+    return prisma.location.create({ data });
+  }
+
+  static async updateLocation(id: string, data: { name?: string; description?: string }) {
+    const location = await prisma.location.findUnique({ where: { id } });
+    if (!location) throw new HttpError(404, "Location not found");
+    return prisma.location.update({ where: { id }, data });
+  }
+
+  static async deleteLocation(id: string) {
+    const location = await prisma.location.findUnique({ where: { id } });
+    if (!location) throw new HttpError(404, "Location not found");
+    await prisma.location.delete({ where: { id } });
+    return { message: "Location deleted" };
+  }
 }

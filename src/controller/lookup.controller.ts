@@ -50,4 +50,27 @@ export class LookupController {
     await logAudit(req, "DELETE", "Category", id, "Deleted category");
     res.json(result);
   });
+
+  static getLocations = asyncHandler(async (_req: Request, res: Response) => {
+    res.json(await LookupService.getLocations());
+  });
+
+  static createLocation = asyncHandler(async (req: Request, res: Response) => {
+    const location = await LookupService.createLocation(req.body);
+    await logAudit(req, "CREATE", "Location", location.id, `Created location ${location.name}`);
+    res.status(201).json(location);
+  });
+
+  static updateLocation = asyncHandler(async (req: Request, res: Response) => {
+    const location = await LookupService.updateLocation(getParam(req, "id"), req.body);
+    await logAudit(req, "UPDATE", "Location", location.id, `Updated location ${location.name}`);
+    res.json(location);
+  });
+
+  static deleteLocation = asyncHandler(async (req: Request, res: Response) => {
+    const id = getParam(req, "id");
+    const result = await LookupService.deleteLocation(id);
+    await logAudit(req, "DELETE", "Location", id, "Deleted location");
+    res.json(result);
+  });
 }

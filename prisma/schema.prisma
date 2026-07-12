@@ -19,9 +19,21 @@ enum AssetStatus {
 }
 
 enum MaintenanceStatus {
-  PENDING
-  IN_PROGRESS
+  REPORTED
+  ASSIGNED
+  IN_REPAIR
+  RESOLVED
+  PENDING_OWNER_CONFIRMATION
   COMPLETED
+}
+
+enum RepairRoleType {
+  MAINTENANCE_OFFICER
+  IT_SUPPORT
+  TECHNICIAN
+  ENGINEER
+  VENDOR
+  SERVICE_PROVIDER
 }
 
 model User {
@@ -39,9 +51,16 @@ model User {
   assignmentsMade    AssetAllocation[]  @relation("AssignedByUser")
   returnsMade        AssetAllocation[]  @relation("ReturnedByUser")
   movements          AssetMovement[]
-  maintenanceReports MaintenanceRecord[]
-  statusChanges      AssetStatusHistory[]
-  auditLogs          AuditLog[]
+  maintenanceReports           MaintenanceRecord[]        @relation("MaintenanceReporter")
+  maintenanceAssignments       MaintenanceRecord[]        @relation("MaintenanceAssignee")
+  maintenanceAssignmentsMade   MaintenanceRecord[]        @relation("MaintenanceAssigner")
+  maintenanceHandovers         MaintenanceRecord[]        @relation("MaintenanceHandover")
+  maintenanceResolutions       MaintenanceRecord[]        @relation("MaintenanceResolution")
+  maintenanceAdminApprovals    MaintenanceRecord[]        @relation("MaintenanceAdminApproval")
+  maintenanceOwnerConfirmations MaintenanceRecord[]       @relation("MaintenanceOwnerConfirmation")
+  maintenanceAttachments       MaintenanceAttachment[]
+  statusChanges                AssetStatusHistory[]
+  auditLogs                    AuditLog[]
 
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
@@ -65,6 +84,15 @@ model AssetCategory {
   description String?
 
   assets      Asset[]
+
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model Location {
+  id          String            @id @default(uuid())
+  name        String            @unique
+  description String?
 
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
@@ -146,20 +174,72 @@ model MaintenanceRecord {
   asset           Asset               @relation(fields: [assetId], references: [id])
 
   reportedById    String?
-  reportedBy      User?               @relation(fields: [reportedById], references: [id])
+  reportedBy      User?               @relation("MaintenanceReporter", fields: [reportedById], references: [id])
 
   issue           String
   description     String?
 
-  status          MaintenanceStatus   @default(PENDING)
+  status          MaintenanceStatus   @default(REPORTED)
 
   reportedDate    DateTime            @default(now())
   completedDate   DateTime?
+  closedAt        DateTime?
 
   cost            Decimal?            @db.Decimal(12,2)
 
+  assignedToId            String?
+  assignedTo              User?               @relation("MaintenanceAssignee", fields: [assignedToId], references: [id])
+  assignedById            String?
+  assignedBy              User?               @relation("MaintenanceAssigner", fields: [assignedById], references: [id])
+  assignedAt              DateTime?
+  repairRoleType          RepairRoleType?
+  externalProviderName    String?
+  assignmentNotes         String?
+
+  handedOverById          String?
+  handedOverBy            User?       @relation("MaintenanceHandover", fields: [handedOverById], references: [id])
+  handedOverAt            DateTime?
+  handoverAcknowledgedAt  DateTime?
+  handoverNotes           String?
+
+  resolvedById    String?
+  resolvedBy      User?               @relation("MaintenanceResolution", fields: [resolvedById], references: [id])
+  resolvedAt      DateTime?
+  repairNotes     String?
+
+  adminApprovedById       String?
+  adminApprovedBy         User?       @relation("MaintenanceAdminApproval", fields: [adminApprovedById], references: [id])
+  adminApprovedAt         DateTime?
+  adminRejectedAt         DateTime?
+  adminRejectionReason    String?
+
+  ownerConfirmedById      String?
+  ownerConfirmedBy        User?       @relation("MaintenanceOwnerConfirmation", fields: [ownerConfirmedById], references: [id])
+  ownerConfirmedAt        DateTime?
+  ownerRejectedAt         DateTime?
+  ownerRejectionReason    String?
+
+  attachments     MaintenanceAttachment[]
+
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
+}
+
+model MaintenanceAttachment {
+  id              String              @id @default(uuid())
+
+  maintenanceId   String
+  maintenance     MaintenanceRecord   @relation(fields: [maintenanceId], references: [id], onDelete: Cascade)
+
+  fileName        String
+  originalName    String
+  mimeType        String
+  size            Int
+
+  uploadedById    String?
+  uploadedBy      User?               @relation(fields: [uploadedById], references: [id])
+
+  createdAt       DateTime            @default(now())
 }
 
 model AssetStatusHistory {

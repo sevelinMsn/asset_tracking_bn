@@ -16,4 +16,9 @@ router.post("/categories", adminOnly, LookupController.createCategory);
 router.patch("/categories/:id", adminOnly, LookupController.updateCategory);
 router.delete("/categories/:id", adminOnly, LookupController.deleteCategory);
 
+router.get("/locations", LookupController.getLocations);
+router.post("/locations", adminOnly, LookupController.createLocation);
+router.patch("/locations/:id", adminOnly, LookupController.updateLocation);
+router.delete("/locations/:id", adminOnly, LookupController.deleteLocation);
+
 export default router;

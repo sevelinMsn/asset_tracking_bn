@@ -17,6 +17,18 @@ async function main() {
     create: { name: "IT Equipment", description: "Computers, printers, and IT devices" },
   });
 
+  for (const loc of [
+    { name: "IT Store", description: "Central IT storage" },
+    { name: "Finance Office", description: "Finance department" },
+    { name: "Reception", description: "Main reception area" },
+  ]) {
+    await prisma.location.upsert({
+      where: { name: loc.name },
+      update: {},
+      create: loc,
+    });
+  }
+
   await prisma.user.upsert({
     where: { email: "admin@test.com" },
     update: {},
@@ -94,13 +106,13 @@ async function main() {
       reportedById: staff.id,
       issue: "Battery not holding charge",
       description: "Laptop battery drains within 30 minutes of unplugging",
-      status: "PENDING",
+      status: "REPORTED",
     },
   });
 
   await prisma.asset.update({
     where: { id: laptop.id },
-    data: { status: "MAINTENANCE" },
+    data: { status: "ASSIGNED" },
   });
 
   console.log("Seed completed");

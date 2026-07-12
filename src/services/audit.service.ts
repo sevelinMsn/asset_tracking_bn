@@ -24,4 +24,16 @@ export class AuditService {
       },
     });
   }
+
+  static async getByEntity(entity: string, entityId: string) {
+    return prisma.auditLog.findMany({
+      where: { entity, entityId },
+      orderBy: { createdAt: "asc" },
+      include: {
+        user: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+    });
+  }
 }
